@@ -10,7 +10,9 @@ x64; x86 builds will not load).
   with explicit interrupts. **MIT**. Native SAPI 5 on Windows and AVSpeech on
   macOS are built in. `LOADSTAR_VERSION` names the loadstar commit these were
   built from; rebuild both with `scripts/build_loadstar.sh` (macOS, needs
-  mingw-w64 for the Windows DLL).
+  mingw-w64 for the Windows DLL). These copies are for development: a release
+  rebuilds both from that commit on GitHub, the DLL on Windows so it carries
+  its version info (`.github/workflows/loadstar.yml`).
 - `prism.dll` (Windows) - [Prism](https://github.com/ethindp/prism), which
   Loadstar loads at runtime for screen readers (NVDA, JAWS, Narrator, ...).
   **Mozilla Public License 2.0**, redistributed unmodified; Prism in turn

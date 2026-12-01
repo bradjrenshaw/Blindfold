@@ -1,9 +1,10 @@
-# Cut a Blindfold release: the mod zips, both Blindfold Installers (built by
-# Loadstone's reusable workflow), the Loadstone release manifest that lists
-# them all, and the GitHub release itself, from the commit this runs on.
+# Cut a Blindfold release: the Loadstar libraries (loadstar.yml), the mod zips
+# that carry them, both Blindfold Installers (built by Loadstone's reusable
+# workflow), the Loadstone release manifest that lists them all, and the GitHub release itself, from the commit this runs on.
 #
 # Before running: stamp the version in src/lovely.toml and src/Blindfold.json
-# (and commit), and put the release notes in changes-latest.md.
+# (and commit), put the release notes in changes-latest.md, and push the
+# Loadstar commit named in src/lib/LOADSTAR_VERSION.
 
 name: Release
 
@@ -42,16 +43,31 @@ jobs:
           # Steamodded's Mods menu shows this one.
           grep -q "\"version\": \"${VERSION#v}\"" src/Blindfold.json || {
             echo "src/Blindfold.json is not stamped ${VERSION#v}; stamp and commit it first." >&2; exit 1; }
+          # The Loadstar libraries are built from this commit (loadstar.yml).
+          case "$(cat src/lib/LOADSTAR_VERSION)" in
+            *-dirty) echo "src/lib/LOADSTAR_VERSION is a -dirty build; commit Loadstar and rerun scripts/build_loadstar.sh first." >&2; exit 1 ;;
+          esac
           [ -s changes-latest.md ] || { echo "changes-latest.md is empty; write the release notes first." >&2; exit 1; }
           if gh release view "$VERSION" >/dev/null 2>&1; then
             echo "$VERSION is already released." >&2; exit 1
           fi
 
-  zips:
+  loadstar:
     needs: check
+    uses: ./.github/workflows/loadstar.yml
+
+  zips:
+    needs: loadstar
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      # The release ships the libraries built on each platform's own runner,
+      # in place of the development copies committed in src/lib.
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: loadstar-*
+          path: src/lib
+          merge-multiple: true
       - run: scripts/build_release_macos.sh "$VERSION" --zips-only
         env:
           VERSION: ${{ inputs.version }}

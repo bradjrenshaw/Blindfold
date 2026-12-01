@@ -1,0 +1,79 @@
+# Build the Loadstar speech library for a release, each platform on its own
+# runner: loadstar.dll on Windows (MSVC, where it also gets its version info
+# and PE checksum) and the universal libloadstar.dylib on macOS. The copies
+# committed in src/lib are for development; a release ships these instead.
+#
+# Builds the Loadstar commit named in src/lib/LOADSTAR_VERSION unless `ref`
+# says otherwise. Runs as part of release.yml; run it by hand to check that a
+# Loadstar commit builds.
+
+name: Loadstar libraries
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Loadstar branch, tag, or commit (default, the one in src/lib/LOADSTAR_VERSION)
+        type: string
+        default: ""
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Loadstar branch, tag, or commit (default, the one in src/lib/LOADSTAR_VERSION)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch Loadstar
+        shell: bash
+        env:
+          REF: ${{ inputs.ref }}
+        run: scripts/fetch_loadstar.sh loadstar "$REF"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: loadstar
+      - name: Build
+        working-directory: loadstar
+        run: cargo build --release -p loadstar-ffi
+      - name: Check the version info
+        shell: pwsh
+        run: |
+          $info = (Get-Item loadstar/target/release/loadstar.dll).VersionInfo
+          "$($info.ProductName) $($info.FileVersion)"
+          if ($info.ProductName -ne 'Loadstar') {
+            throw 'loadstar.dll was built without its version info.'
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loadstar-windows
+          path: loadstar/target/release/loadstar.dll
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch Loadstar
+        env:
+          REF: ${{ inputs.ref }}
+        run: scripts/fetch_loadstar.sh loadstar "$REF"
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: loadstar
+      - name: Build
+        run: |
+          scripts/build_loadstar.sh loadstar --macos-only
+          lipo src/lib/libloadstar.dylib -verify_arch arm64 x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loadstar-macos
+          path: src/lib/libloadstar.dylib
+          if-no-files-found: error
