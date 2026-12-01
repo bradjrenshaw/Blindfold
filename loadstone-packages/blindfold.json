@@ -61,9 +61,13 @@
     {
       "step": "notice",
       "when": {
-        "platform": "macos"
+        "platform": "macos",
+        "not": {
+          "steamLaunchOptions": "steam_lovely_macos.sh"
+        }
       },
-      "message": "macOS: Steam does not load the Lovely Injector by itself. In Steam, right-click Balatro, choose Properties, and set Launch Options to: \"${gameDir}/steam_lovely_macos.sh\" %command%  (keep the quotes). Without it the game starts unmodded."
+      "message": "macOS: Steam does not load the Lovely Injector by itself. In Steam, right-click Balatro, choose Properties, and paste the line now on the clipboard into Launch Options (keep the quotes). Without it, starting the game from Steam runs it unmodded.",
+      "clipboard": "\"${gameDir}/steam_lovely_macos.sh\" %command%"
     }
   ],
   "sourceInstall": [
@@ -102,9 +106,13 @@
     {
       "step": "notice",
       "when": {
-        "platform": "macos"
+        "platform": "macos",
+        "not": {
+          "steamLaunchOptions": "steam_lovely_macos.sh"
+        }
       },
-      "message": "macOS: Steam does not load the Lovely Injector by itself. In Steam, right-click Balatro, choose Properties, and set Launch Options to: \"${gameDir}/steam_lovely_macos.sh\" %command%  (keep the quotes). Without it the game starts unmodded."
+      "message": "macOS: Steam does not load the Lovely Injector by itself. In Steam, right-click Balatro, choose Properties, and paste the line now on the clipboard into Launch Options (keep the quotes). Without it, starting the game from Steam runs it unmodded.",
+      "clipboard": "\"${gameDir}/steam_lovely_macos.sh\" %command%"
     }
   ],
   "userData": [
@@ -168,7 +176,8 @@
           "steamLaunchOptions": "steam_lovely_macos.sh"
         }
       },
-      "message": "Balatro is starting with Blindfold loaded, outside Steam: achievements work, the Steam overlay does not. To start it through Steam instead, set Balatro's Launch Options in Steam to: \"${gameDir}/steam_lovely_macos.sh\" %command%  (keep the quotes). Launch then goes through Steam."
+      "message": "Balatro is starting with Blindfold loaded, outside Steam: achievements work, the Steam overlay does not. To start it through Steam instead, paste the line now on the clipboard into Balatro's Launch Options in Steam (keep the quotes). Launch then goes through Steam.",
+      "clipboard": "\"${gameDir}/steam_lovely_macos.sh\" %command%"
     }
   ],
   "packaging": {
