@@ -1,5 +1,5 @@
 {
-  "manifestVersion": 1,
+  "manifestVersion": 3,
   "id": "blindfold",
   "name": "Blindfold",
   "description": "Screen-reader accessibility for Balatro: speaks hands, jokers, the shop, and blinds, with full keyboard play for blind players.",
@@ -59,15 +59,34 @@
       ]
     },
     {
-      "step": "notice",
+      "step": "ask",
+      "id": "copyLaunchOptions",
       "when": {
         "platform": "macos",
         "not": {
           "steamLaunchOptions": "steam_lovely_macos.sh"
         }
       },
-      "message": "macOS: Steam does not load the Lovely Injector by itself. In Steam, right-click Balatro, choose Properties, and paste the line now on the clipboard into Launch Options (keep the quotes). Without it, starting the game from Steam runs it unmodded.",
+      "prompt": "macOS: Steam does not load the Lovely Injector by itself. Until Balatro has a launch option set in Steam, starting it from Steam runs it without Blindfold. Copy that launch option to the clipboard now?"
+    },
+    {
+      "step": "notice",
+      "when": {
+        "var": {
+          "copyLaunchOptions": "yes"
+        }
+      },
+      "message": "In Steam, right-click Balatro, choose Properties, and paste the line into Launch Options (keep the quotes).",
       "clipboard": "\"${gameDir}/steam_lovely_macos.sh\" %command%"
+    },
+    {
+      "step": "notice",
+      "when": {
+        "var": {
+          "copyLaunchOptions": "no"
+        }
+      },
+      "message": "The launch option was not copied. The Copy Steam launch options button on this page copies it whenever you want it; until it is set in Steam, start the game with Launch game here."
     }
   ],
   "sourceInstall": [
@@ -104,15 +123,34 @@
       ]
     },
     {
-      "step": "notice",
+      "step": "ask",
+      "id": "copyLaunchOptions",
       "when": {
         "platform": "macos",
         "not": {
           "steamLaunchOptions": "steam_lovely_macos.sh"
         }
       },
-      "message": "macOS: Steam does not load the Lovely Injector by itself. In Steam, right-click Balatro, choose Properties, and paste the line now on the clipboard into Launch Options (keep the quotes). Without it, starting the game from Steam runs it unmodded.",
+      "prompt": "macOS: Steam does not load the Lovely Injector by itself. Until Balatro has a launch option set in Steam, starting it from Steam runs it without Blindfold. Copy that launch option to the clipboard now?"
+    },
+    {
+      "step": "notice",
+      "when": {
+        "var": {
+          "copyLaunchOptions": "yes"
+        }
+      },
+      "message": "In Steam, right-click Balatro, choose Properties, and paste the line into Launch Options (keep the quotes).",
       "clipboard": "\"${gameDir}/steam_lovely_macos.sh\" %command%"
+    },
+    {
+      "step": "notice",
+      "when": {
+        "var": {
+          "copyLaunchOptions": "no"
+        }
+      },
+      "message": "The launch option was not copied. The Copy Steam launch options button on this page copies it whenever you want it; until it is set in Steam, start the game with Launch game here."
     }
   ],
   "userData": [
@@ -176,8 +214,24 @@
           "steamLaunchOptions": "steam_lovely_macos.sh"
         }
       },
-      "message": "Balatro is starting with Blindfold loaded, outside Steam: achievements work, the Steam overlay does not. To start it through Steam instead, paste the line now on the clipboard into Balatro's Launch Options in Steam (keep the quotes). Launch then goes through Steam.",
-      "clipboard": "\"${gameDir}/steam_lovely_macos.sh\" %command%"
+      "message": "Balatro is starting with Blindfold loaded, outside Steam: achievements work, the Steam overlay does not. To start it through Steam instead, press Copy Steam launch options on this page and paste the line into Balatro's Launch Options in Steam (keep the quotes). Launch then goes through Steam."
+    }
+  ],
+  "actions": [
+    {
+      "id": "copy-launch-options",
+      "label": "Copy Steam launch options",
+      "description": "macOS: copies the line Balatro's Launch Options in Steam need, so that starting the game from Steam loads Blindfold.",
+      "enabledWhen": {
+        "platform": "macos"
+      },
+      "steps": [
+        {
+          "step": "notice",
+          "message": "In Steam, right-click Balatro, choose Properties, and paste the line into Launch Options (keep the quotes).",
+          "clipboard": "\"${gameDir}/steam_lovely_macos.sh\" %command%"
+        }
+      ]
     }
   ],
   "packaging": {
