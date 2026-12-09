@@ -82,6 +82,14 @@ jobs:
   installers:
     needs: check
     uses: bradjrenshaw/loadstone/.github/workflows/build-installer.yml@master
+    # The macOS installer is signed with the Developer ID and notarized when
+    # this repository has these secrets; without them it is ad-hoc signed.
+    secrets:
+      MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+      MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+      MACOS_NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+      MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+      MACOS_NOTARY_ISSUER: ${{ secrets.MACOS_NOTARY_ISSUER }}
     with:
       profile: installer/profile.json
       windows-name: BlindfoldInstaller
