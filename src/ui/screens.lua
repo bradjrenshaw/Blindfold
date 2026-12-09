@@ -42,6 +42,10 @@ end
 -- unmapped/transient screens (keep the last real one).
 local function screen_id()
     if not G then return nil end
+    -- Nothing on the splash screen is a screen yet. Steamodded opens and
+    -- closes a menu behind it while loading, which read as a screen change
+    -- and announced "Main menu" during the splash.
+    if States.splash() then return nil end
     local ov = G.OVERLAY_MENU
     if type(ov) == "table" then return ov end
     local stages = G.STAGES
@@ -86,6 +90,16 @@ end
 function M.tick()
     local id = screen_id()
     if id == nil or id == M._last then return end
+    -- The main menu seen through a screen wipe is not arrived at yet: wait for
+    -- the wipe to finish. When a run is starting it never does (Steamodded's
+    -- run setup closes its menu before the wipe, which announced "Main menu"
+    -- just ahead of "Blind select"); on the way back to the menu it is
+    -- announced as the wipe lifts.
+    if id == "MAIN_MENU" and M._last ~= nil and States.wiping() then return end
+    -- Likewise the run screen uncovered when a menu closes into a wipe: the
+    -- pause menu's Main Menu or New Run closes the menu first, which read the
+    -- screen being left ("Blind select") before the one arrived at.
+    if type(id) == "string" and type(M._last) == "table" and States.wiping() then return end
     local first = (M._last == nil)
     M._last = id
     if M.containers then pcall(M.containers.reset) end

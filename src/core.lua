@@ -820,7 +820,10 @@ function BA.focus_tick(ctrl)
     if Screens then pcall(Screens.tick) end
     -- Right-stick -> buffer navigation (polled; sticks are axes, not buttons).
     if Input and Input.update_pad_axes then pcall(Input.update_pad_axes, ctrl) end
-    if Overlays then
+    -- Not on the splash screen: Steamodded opens and closes menus behind it
+    -- while loading, and the first control of one ("Collabs, tab") was read
+    -- out before the game had shown anything.
+    if Overlays and not (G and G.STATES and G.STATE == G.STATES.SPLASH) then
         local t0 = BA.tick_now and BA.tick_now()
         local ok, res = pcall(Overlays.tick)
         if ok then

@@ -11,6 +11,7 @@
 local require = ...
 local Id = require("overlay.id")
 local Mirror = require("overlays.menu_mirror")
+local States = require("ui.states")
 
 local M = { id = "main_menu" }
 
@@ -18,6 +19,10 @@ function M:handler()
     if G.STAGE == G.STAGES.MAIN_MENU and not G.OVERLAY_MENU
         and type(G.MAIN_MENU_UI) == "table"
         and G.MAIN_MENU_UI.states and G.MAIN_MENU_UI.states.visible ~= false then
+        -- Behind a screen wipe the menu is either on its way out (a run is
+        -- starting) or not revealed yet: speak once the wipe lifts, after the
+        -- screen's own "Main menu" (ui/screens.lua).
+        if States.wiping() then return "pending" end
         return "active"
     end
     return "inactive"

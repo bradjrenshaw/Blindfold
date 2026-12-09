@@ -20,4 +20,17 @@ function M.is_voucher_redeem(st)
     return S ~= nil and S.SMODS_REDEEM_VOUCHER ~= nil and st == S.SMODS_REDEEM_VOUCHER
 end
 
+-- The splash screen, before the main menu exists.
+function M.splash()
+    local S = G and G.STATES
+    return S ~= nil and G.STATE == S.SPLASH
+end
+
+-- A screen wipe is covering the screen (run start, back to the menu, profile
+-- load). The game holds this controller lock from wipe_on until wipe_off.
+function M.wiping()
+    local c = G and G.CONTROLLER
+    return (c and c.locks and c.locks.wipe) and true or false
+end
+
 return M
