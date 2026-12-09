@@ -214,6 +214,43 @@ Minimize menu item, so it reads money.
 | Read joker slots (e.g. "3 of 5 jokers") | Ctrl + J | Command + J | RT + Y |
 | Debug: dump the current screen's controls to the log | F8 | Fn + F8 | — |
 
+## Using Blindfold with other mods
+
+Blindfold works with or without
+[Steamodded](https://github.com/Steamodded/smods), the mod loader most
+Balatro mods are built on. You don't need Steamodded to use Blindfold, and
+you can add or remove it at any time: Blindfold only needs the Lovely
+Injector, which its installer sets up.
+
+With Steamodded installed, Blindfold reads the screens it adds or replaces:
+its New Run screen, booster packs, the collection pages, and the Mods menu,
+where every mod is a row with its name, version and authors, its enable
+checkbox and its config button. Blindfold appears in that list too, and its
+config button opens Blindfold's settings.
+
+### Supported mods
+
+These have been tested with Blindfold:
+
+* [Steamodded](https://github.com/Steamodded/smods)
+* Cryptid, including its intro tutorial
+* Paperback
+* Card Sleeves
+* JokerDisplay: its readouts are read right after a joker's name
+* Talisman and Amulet: very large numbers are read the way the game shows
+  them
+
+Mods that aren't on this list usually work as well. New cards, jokers,
+booster packs, editions and stickers are read from the game's own
+descriptions, whichever mod added them. For anything Blindfold doesn't
+recognize there are two fallbacks: the play, shop, blind select, pack and
+cash-out screens end with an **Other controls** row holding the buttons other
+mods add, and the **Screen** review buffer reads everything on screen as
+text.
+
+If a mod doesn't read properly, please open an issue naming the mod. Mod
+authors can make their own screens read well: see **For mod authors** below.
+
 ## Languages
 
 The mod follows the game's language setting and ships translations for all
