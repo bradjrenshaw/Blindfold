@@ -5,6 +5,9 @@
 # Before running: stamp the version in src/lovely.toml and src/Blindfold.json
 # (and commit), put the release notes in changes-latest.md, and push the
 # Loadstar commit named in src/lib/LOADSTAR_VERSION.
+#
+# With "dry-run" ticked it builds all of that and publishes nothing: a way to
+# check the workflow, the signing included, without using up a version.
 
 name: Release
 
@@ -23,6 +26,10 @@ on:
         description: Loadstone branch, tag, or commit to build the installers and package with
         type: string
         default: master
+      dry-run:
+        description: Build everything but publish nothing (the files are kept as the run's "release" artifact)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -34,6 +41,7 @@ jobs:
       - uses: actions/checkout@v4
       - env:
           VERSION: ${{ inputs.version }}
+          DRY_RUN: ${{ inputs.dry-run }}
           GH_TOKEN: ${{ github.token }}
         run: |
           # Full vX.Y.Z: installers compare tags as semver.
@@ -48,7 +56,8 @@ jobs:
             *-dirty) echo "src/lib/LOADSTAR_VERSION is a -dirty build; commit Loadstar and rerun scripts/build_loadstar.sh first." >&2; exit 1 ;;
           esac
           [ -s changes-latest.md ] || { echo "changes-latest.md is empty; write the release notes first." >&2; exit 1; }
-          if gh release view "$VERSION" >/dev/null 2>&1; then
+          # A dry run publishes nothing, so it may reuse a released version.
+          if [ "$DRY_RUN" != "true" ] && gh release view "$VERSION" >/dev/null 2>&1; then
             echo "$VERSION is already released." >&2; exit 1
           fi
 
@@ -127,7 +136,20 @@ jobs:
             --installer dist/BlindfoldInstaller.dmg \
             --out dist/loadstone-release.json
           loadstone/target/release/loadstone validate dist/loadstone-release.json loadstone-packages
+      - name: Keep the files (dry run)
+        if: inputs.dry-run
+        uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: |
+            dist/Blindfold.zip
+            dist/Blindfold-loadstone.zip
+            dist/loadstone-release.json
+            dist/BlindfoldInstaller.exe
+            dist/BlindfoldInstaller.dmg
+          if-no-files-found: error
       - name: Publish
+        if: ${{ !inputs.dry-run }}
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
