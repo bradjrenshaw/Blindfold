@@ -41,6 +41,7 @@ local require = ...
 local KeyGraph = require("overlay.keygraph")
 local Builder = require("overlay.graph")
 local MB = require("overlay.message_builder")
+local Tabs = require("overlay.tabs")
 
 local D = {
     overlays = {},
@@ -186,6 +187,14 @@ local function build_and_process(overlay, command)
             command = nil
         end
     end
+    -- The game switched the menu's tab (bracket keys / shoulder buttons):
+    -- land on the tab strip and say the new tab, as a fresh open would.
+    local tab_strip = D.tab_switched
+    if tab_strip then
+        D.tab_switched = nil
+        D.last_spoken = nil
+        command = nil
+    end
     if overlay.refresh_identity then
         local now = overlay:refresh_identity()
         local prev = D.refreshid[overlay.id]
@@ -212,6 +221,7 @@ local function build_and_process(overlay, command)
     end
 
     D._captures = graph.current.force_capture and true or false
+    if tab_strip then graph:focus_by_reference(tab_strip) end
 
     if command then
         return apply_nav(graph, state, ctx, message, command)
@@ -245,6 +255,16 @@ end
 function D.tick(command)
     local overlay, verdict = find_active()
     local active_id = overlay and overlay.id or nil
+
+    -- A tab the game switched is news even though the strip it is announced
+    -- from is the element spoken last (see the handoff rule below). Kept
+    -- until the new tab's content has settled and a build happens.
+    local strip = Tabs.poll()
+    if strip then
+        D.tab_switched = strip
+        D.last_ref = nil
+    end
+    if not overlay then D.tab_switched = nil end
 
     -- Cache lifecycle: an id's cache lives while its OWN handler stays
     -- non-inactive — not merely while it is on top of the stack. So a run

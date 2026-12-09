@@ -31,6 +31,7 @@ local Message = require("ui.message")
 local Factory = require("ui.factory")
 local Proxy = require("ui.proxies").Proxy
 local Hints = require("api.hints")
+local Tabs = require("overlay.tabs")
 
 -- The engine's dynamic focusability gates (Controller:is_node_focusable,
 -- controller.lua:1082): a control must be hoverable and visible. Without these
@@ -348,6 +349,8 @@ local function vtable_for(node)
         vt.on_horizontal_adjust = function(ctx, sign)
             tab_adjust(node, sign)
             speak_value(ctx, node)
+            -- Spoken here: not a switch for the dispatcher to announce.
+            Tabs.sync()
         end
     end
 
