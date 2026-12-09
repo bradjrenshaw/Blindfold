@@ -26,16 +26,21 @@ version (after stamping `src/lovely.toml` and writing `changes-latest.md`).
 `.github/workflows/release.yml` builds the zips, has Loadstone's reusable
 `build-installer.yml` build `BlindfoldInstaller.exe` and
 `BlindfoldInstaller.dmg` from the chosen Loadstone ref, packages
-`loadstone-release.json` with both, and publishes the release.
+`loadstone-release.json` with both, and publishes the release. The macOS
+installer is signed with the Developer ID and notarized by Apple from the
+repository's `MACOS_*` secrets. Tick **dry-run** to build everything and
+publish nothing.
 
 For local builds, both release scripts build it from a Loadstone checkout next to this repo
 (`../loadstone`, or `$LOADSTONE_REPO`):
 
 - **macOS** (`scripts/build_release_macos.sh`): Loadstone's
   `scripts/build_macos_app.sh --profile installer/profile.json --name
-  "Blindfold Installer"` produces a universal, statically linked,
-  ad-hoc-signed `Blindfold Installer.app`, zipped as
-  `BlindfoldInstaller.dmg`. The first run builds a static wxWidgets
+  "Blindfold Installer"` produces a universal, statically linked
+  `Blindfold Installer.app` in `BlindfoldInstaller.dmg`. A local build is
+  ad-hoc signed, so Gatekeeper blocks a downloaded copy of it; set
+  `LOADSTONE_SIGN_IDENTITY` and the `LOADSTONE_NOTARY_*` variables (see
+  Loadstone's script) for a Developer ID signed, notarized one. The first run builds a static wxWidgets
   (cached under `~/Library/Caches/loadstone`).
 - **Windows** (`scripts/build_release.ps1`): Loadstone's CMake build from a
   Visual Studio developer prompt, with static wxWidgets at

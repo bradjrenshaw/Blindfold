@@ -46,10 +46,10 @@ game.
    select it, press Command-C, open Applications, and press Command-V. Then
    eject the disk image. (Run from Applications, the installer can also
    update itself.)
-3. Open Blindfold Installer from Applications. The first time, macOS says it
-   can't verify the developer: choose **Done**, then open System Settings →
-   Privacy & Security, and under Security press **Open Anyway** next to
-   "Blindfold Installer". (Or right-click the app → Open.)
+3. Open Blindfold Installer from Applications. The first time, macOS asks
+   whether to open an app downloaded from the internet: choose **Open**. The
+   installer is signed and notarized by Apple, so there is nothing to allow
+   in System Settings.
 4. It finds your Steam install of Balatro automatically: press **Install**.
 5. Make sure Steam is running, then press **Launch game**. You should hear
    **"Blindfold loaded."**
