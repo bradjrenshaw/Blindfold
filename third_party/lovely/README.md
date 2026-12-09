@@ -21,7 +21,7 @@ Blindfold's own Steam launch-options wrapper, kept here because it installs
 into the game folder alongside `liblovely.dylib`. Steam does not set
 `DYLD_INSERT_LIBRARIES`, and does not shell-parse its launch options, so a
 wrapper script is the only way to get Lovely loaded on a normal Steam launch.
-See "Launching on macOS" in the root README.
+See "Manual installation on macOS: Steam launch options" in the root README.
 
 It is bundled so `scripts/deploy.ps1` can install the mod with no downloads.
 The script copies this file next to `Balatro.exe`; the game's launcher then
