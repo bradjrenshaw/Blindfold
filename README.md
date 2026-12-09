@@ -51,35 +51,22 @@ game.
    installer is signed and notarized by Apple, so there is nothing to allow
    in System Settings.
 4. It finds your Steam install of Balatro automatically: press **Install**.
-5. Make sure Steam is running, then press **Launch game**. You should hear
-   **"Blindfold loaded."**
+5. When a first install finishes, the installer asks whether to copy Balatro's
+   Steam launch option to the clipboard. Choose **Yes**. The installer writes
+   that line for you, with the right path for your Mac: there is nothing to
+   work out or type yourself.
+6. Give the line to Steam, once: in Steam, right-click **Balatro**, choose
+   **Properties**, and paste it into **Launch Options** on the General page.
+   Steam on macOS doesn't load mods by itself, and this is what makes it
+   load Blindfold whenever you start the game from Steam.
+7. Make sure Steam is running, then press **Launch game** in the installer,
+   or start Balatro from Steam. You should hear **"Blindfold loaded."**
 
-#### Launching on macOS
-
-Lovely injects itself with `DYLD_INSERT_LIBRARIES`, which Steam does not set
-on its own, so a stock Steam launch loads Balatro without any mods.
-
-The installer's **Launch game** button handles this for you: it starts the
-game with Lovely loaded while Steam is running (achievements work; Balatro
-won't start without Steam). To launch from Steam itself, and get the Steam
-overlay, point Steam at the `steam_lovely_macos.sh` script the installer puts
-in the game folder:
-
-1. Steam → right-click **Balatro** → **Properties** → **General**.
-2. Set **Launch Options** to the full path of that script followed by
-   `%command%`, keeping the quotes (the path contains spaces) and writing the
-   path out literally rather than using `~` or `$HOME`:
-
-   ```
-   "/Users/YOURNAME/Library/Application Support/Steam/steamapps/common/Balatro/steam_lovely_macos.sh" %command%
-   ```
-3. Launch from Steam as usual. Once this is set, the installer's **Launch
-   game** button goes through Steam too.
-
-Do **not** put `DYLD_INSERT_LIBRARIES=... %command%` in Launch Options
-directly. Steam does not parse that string with a shell, so it tries to run a
-program by that literal name and fails with *"Failed to start process for
-this game : OS Error 260"*.
+If you answered No, or need the line again later, press **Copy Steam launch
+options** on the installer's Blindfold page. Until the launch option is set,
+starting Balatro from Steam runs it without Blindfold, but the installer's
+**Launch game** button still starts it with Blindfold loaded (achievements
+work; the Steam overlay does not).
 
 **Updating:** open the installer again. It tells you when a newer version is
 out, and the Install button becomes **Update**. The version picker also
@@ -104,10 +91,34 @@ Prefer to place files yourself? Each release also ships `Blindfold.zip`
    * **Windows**: Copy the zip's `Blindfold` folder (excluding `lib/libloadstar.dylib` which is Mac-only) into `%APPDATA%\Balatro\Mods`, so it ends up at `%APPDATA%\Balatro\Mods\Blindfold` (create `Mods` if it doesn't exist yet).
    * **macOS**: Copy the zip's `Blindfold` folder (excluding `lib/loadstar.dll` and `lib/prism.dll`, which are Windows-only) into `~/Library/Application Support/Balatro/Mods`, so it ends up at `~/Library/Application Support/Balatro/Mods/Blindfold` (create `Mods` if it doesn't exist yet).
 3. Launch Balatro through Steam. On macOS, set the Steam launch options
-   first — see **Launching on macOS** above; without them the game starts
+   first, as described in the next section; without them the game starts
    unmodded.
 
-#### macOS: unblocking the bundled libraries
+#### Manual installation on macOS: Steam launch options
+
+This section is only for a manual install. The installer does all of it for
+you and hands you the finished line to paste.
+
+Lovely injects itself with `DYLD_INSERT_LIBRARIES`, which Steam does not set
+on its own, so a stock Steam launch loads Balatro without any mods. Point
+Steam at the `steam_lovely_macos.sh` script you copied into the game folder:
+
+1. Steam → right-click **Balatro** → **Properties** → **General**.
+2. Set **Launch Options** to the full path of that script followed by
+   `%command%`, keeping the quotes (the path contains spaces) and writing the
+   path out literally rather than using `~` or `$HOME`:
+
+   ```
+   "/Users/YOURNAME/Library/Application Support/Steam/steamapps/common/Balatro/steam_lovely_macos.sh" %command%
+   ```
+3. Launch from Steam as usual.
+
+Do **not** put `DYLD_INSERT_LIBRARIES=... %command%` in Launch Options
+directly. Steam does not parse that string with a shell, so it tries to run a
+program by that literal name and fails with *"Failed to start process for
+this game : OS Error 260"*.
+
+#### Manual installation on macOS: unblocking the bundled libraries
 
 If you download these files with a browser, macOS quarantines them and refuses
 to load them. Both failures are quiet, so they are easy to misdiagnose:
