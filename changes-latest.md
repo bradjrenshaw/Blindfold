@@ -3,7 +3,7 @@
 * The macOS installer is signed and notarized by Apple, so it opens with the usual one-time confirmation instead of being blocked.
 
 ### macOS
-* Blindfold now runs on macOS, on both Apple Silicon and Intel Macs. See the README for installing and launching (Steam needs a launch option to load mods on macOS; the installer puts that line on your clipboard to paste into Steam, and its Launch game button works either way).
+* Blindfold now runs on macOS, on both Apple Silicon and Intel Macs. See the README for installing and launching (Steam needs a launch option to load mods on macOS; the installer offers to copy that line to your clipboard, has a Copy Steam launch options button for later, and its Launch game button works either way).
 * On macOS the default key combinations use Command where Windows uses Ctrl (Command + arrows for the review buffers, Command + M for money, and so on).
 * On Apple Silicon Macs the game is started natively instead of through Rosetta, which removes slowdowns and audio crackle.
 
